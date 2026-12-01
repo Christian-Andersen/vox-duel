@@ -1,0 +1,29 @@
+{
+  "name": "vox-duel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Two AI personas debate head-to-head with local WebGPU inference and neural speech. Zero servers, zero API keys.",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "lint": "oxlint --deny-warnings src test",
+    "format": "oxfmt src test",
+    "check": "npm run lint && npm run build && npm run test"
+  },
+  "dependencies": {
+    "@mlc-ai/web-llm": "^0.2.89",
+    "kokoro-js": "^1.2.1"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.74",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

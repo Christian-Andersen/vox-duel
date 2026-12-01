@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#060810" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080d18'/%3E%3Cpath d='M18 18v28M46 18v28' stroke='%2346c8ff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M27 23l10 18M37 23L27 41' stroke='%23a78bfa' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="Vox Duel: two AI personas debate head-to-head with fully local WebGPU inference and neural speech. No servers, no API keys, no uploads."
+    />
+    <meta property="og:title" content="Vox Duel — Local AI Debate Arena" />
+    <meta
+      property="og:description"
+      content="Two minds. One GPU. Zero servers. Watch two AI personas debate with local WebGPU generation and neural text-to-speech."
+    />
+    <title>Vox Duel — Local AI Debate Arena</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body data-state="boot">
+    <div class="backdrop" aria-hidden="true">
+      <div class="backdrop-glow backdrop-glow--pro"></div>
+      <div class="backdrop-glow backdrop-glow--con"></div>
+      <div class="backdrop-grid"></div>
+    </div>
+
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Vox Duel home">
+          <span class="brand-glyph" aria-hidden="true"><i></i><i></i></span>
+          <span class="brand-word">VOX<span>//</span>DUEL</span>
+        </a>
+        <div class="topbar-meta">
+          <div class="capability" id="capability" data-tone="checking">
+            <span class="cap-dot" aria-hidden="true"></span>
+            <span id="capability-text">Checking WebGPU…</span>
+          </div>
+          <button class="btn btn-ghost" id="replay-btn" type="button">
+            <span class="btn-symbol" aria-hidden="true">▶</span> Demo Replay
+          </button>
+        </div>
+      </header>
+
+      <main class="main">
+        <section class="briefing" aria-labelledby="page-title">
+          <p class="eyebrow"><span class="eyebrow-line"></span> LOCAL INFERENCE ARENA</p>
+          <h1 id="page-title">Two minds. One GPU. <em>Zero servers.</em></h1>
+          <p class="briefing-copy">
+            Pick a motion, load the local models, and watch two personas argue it out — generated
+            and voiced entirely inside your browser.
+          </p>
+        </section>
+
+        <section class="setup-card" aria-labelledby="setup-title">
+          <div class="setup-head">
+            <div>
+              <h2 class="field-label" id="setup-title">Debate motion</h2>
+              <p class="field-hint">Two personas. Twelve turns. Your curveballs welcome.</p>
+            </div>
+            <button class="btn btn-primary load-btn" id="load-btn" type="button">
+              <span class="btn-symbol" aria-hidden="true">⚡</span>
+              <span id="load-btn-label">Load Models (WebGPU)</span>
+            </button>
+          </div>
+
+          <div class="topic-row">
+            <label class="sr-only" for="topic">Debate topic</label>
+            <input
+              class="topic-input"
+              id="topic"
+              type="text"
+              maxlength="220"
+              autocomplete="off"
+              spellcheck="false"
+              value="Tabs are objectively better than spaces for code indentation."
+            />
+          </div>
+
+          <div class="preset-row" id="preset-row" role="group" aria-label="Preset debate topics"></div>
+
+          <div class="load-progress" id="load-progress" hidden aria-live="polite">
+            <div class="load-progress-head">
+              <span id="load-stage">Preparing the local engine…</span>
+              <span class="load-pct" id="load-pct">0%</span>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-labelledby="load-stage"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              id="load-progressbar"
+            >
+              <span class="progress-fill" id="load-bar"></span>
+            </div>
+            <p class="load-detail" id="load-detail">
+              Weights download once from Hugging Face, then stay in your browser cache.
+            </p>
+          </div>
+
+          <div class="fallback-banner" id="fallback-banner" hidden>
+            <div>
+              <strong>WebGPU is not available in this browser.</strong>
+              <span
+                >You can still watch the full demo replay with on-device browser voices or timed
+                captions, or try a WebGPU-capable Chromium browser.</span
+              >
+            </div>
+            <button class="btn btn-small" id="fallback-replay-btn" type="button">
+              Play replay
+            </button>
+          </div>
+
+          <div class="init-error" id="init-error" hidden role="alert">
+            <strong>Local engine failed to start.</strong>
+            <span id="init-error-text"></span>
+          </div>
+
+          <p class="setup-note">
+            <span class="lock-icon" aria-hidden="true"></span>
+            <span
+              >Prompts, audio, and model weights stay on this device. Nothing is sent to an
+              API.</span
+            >
+          </p>
+        </section>
+
+        <div class="workspace">
+          <section class="arena" aria-label="Debate stage">
+            <article class="fighter fighter--pro" id="fighter-pro" data-speaker="pro">
+              <header class="fighter-head">
+                <div class="identity">
+                  <span class="sigil" aria-hidden="true">AV</span>
+                  <div>
+                    <h2 class="fighter-name">Ava Voss</h2>
+                    <p class="fighter-role">PRO · The Systems Optimist</p>
+                  </div>
+                </div>
+                <span class="speaker-status" id="status-pro">Standby</span>
+              </header>
+
+              <div class="orb-wrap">
+                <canvas
+                  class="orb-canvas"
+                  id="orb-pro"
+                  role="img"
+                  aria-label="Ava's live voice visualizer"
+                ></canvas>
+                <span class="orb-tag">FOR</span>
+              </div>
+
+              <div class="caption" id="caption-pro" aria-live="polite">
+                <span class="caption-placeholder">Waiting for the opening argument…</span>
+              </div>
+              <div class="composing" id="composing-pro" hidden>
+                <span class="composing-dot" aria-hidden="true"></span>
+                <span class="composing-text" id="composing-text-pro"></span>
+              </div>
+            </article>
+
+            <div class="versus" aria-hidden="true">
+              <span class="versus-ring"></span>
+              <span class="versus-word">VS</span>
+            </div>
+
+            <article class="fighter fighter--con" id="fighter-con" data-speaker="con">
+              <header class="fighter-head">
+                <div class="identity">
+                  <span class="sigil" aria-hidden="true">RC</span>
+                  <div>
+                    <h2 class="fighter-name">Rex Calder</h2>
+                    <p class="fighter-role">CON · The Professional Skeptic</p>
+                  </div>
+                </div>
+                <span class="speaker-status" id="status-con">Standby</span>
+              </header>
+
+              <div class="orb-wrap">
+                <canvas
+                  class="orb-canvas"
+                  id="orb-con"
+                  role="img"
+                  aria-label="Rex's live voice visualizer"
+                ></canvas>
+                <span class="orb-tag">AGAINST</span>
+              </div>
+
+              <div class="caption" id="caption-con" aria-live="polite">
+                <span class="caption-placeholder">Preparing the counterargument…</span>
+              </div>
+              <div class="composing" id="composing-con" hidden>
+                <span class="composing-dot" aria-hidden="true"></span>
+                <span class="composing-text" id="composing-text-con"></span>
+              </div>
+            </article>
+          </section>
+
+          <aside class="transcript-panel" aria-labelledby="transcript-title">
+            <header class="panel-head">
+              <div>
+                <h2 class="panel-title" id="transcript-title">Live transcript</h2>
+                <p class="panel-subtitle">Everything runs locally</p>
+              </div>
+              <span class="turn-badge" id="turn-badge">—</span>
+            </header>
+            <div
+              class="transcript-log"
+              id="transcript"
+              role="log"
+              aria-live="polite"
+              aria-relevant="additions"
+            >
+              <p class="empty-state" id="transcript-empty">
+                The floor is yours. Load the models for a live debate, or play the pre-written demo
+                replay.
+              </p>
+            </div>
+          </aside>
+        </div>
+
+        <section class="control-deck" aria-label="Debate controls">
+          <div class="transport">
+            <button class="btn btn-primary" id="start-btn" type="button" disabled>
+              Start debate
+            </button>
+            <button class="btn" id="pause-btn" type="button" disabled>
+              <span class="btn-symbol pause-symbol" aria-hidden="true">❚❚</span>
+              <span id="pause-label">Pause</span>
+            </button>
+            <button class="btn btn-danger" id="stop-btn" type="button" disabled>
+              <span class="btn-symbol stop-symbol" aria-hidden="true">■</span> Stop
+            </button>
+          </div>
+
+          <form class="interject" id="interject-form">
+            <label class="sr-only" for="interject-input">Interject a curveball</label>
+            <input
+              class="interject-input"
+              id="interject-input"
+              type="text"
+              maxlength="160"
+              autocomplete="off"
+              placeholder="Throw in a curveball… e.g. “But what about latency?”"
+              disabled
+            />
+            <button class="btn btn-accent" id="interject-btn" type="submit" disabled>
+              Interject
+            </button>
+          </form>
+
+          <div class="telemetry" id="telemetry" aria-label="Engine telemetry">
+            <span class="telemetry-item">
+              <span class="telemetry-label">Engine</span>
+              <span class="telemetry-value" id="telemetry-engine">Idle</span>
+            </span>
+            <span class="telemetry-item">
+              <span class="telemetry-label">Model</span>
+              <span class="telemetry-value" id="telemetry-model">Not loaded</span>
+            </span>
+            <span class="telemetry-item">
+              <span class="telemetry-label">Voice</span>
+              <span class="telemetry-value" id="telemetry-voice">Not loaded</span>
+            </span>
+            <span class="telemetry-item">
+              <span class="telemetry-label">Turn</span>
+              <span class="telemetry-value" id="telemetry-turn">—</span>
+            </span>
+            <span class="telemetry-item">
+              <span class="telemetry-label">Queue</span>
+              <span class="telemetry-value" id="telemetry-queue">Empty</span>
+            </span>
+            <span class="telemetry-item">
+              <span class="telemetry-label">Speed</span>
+              <span class="telemetry-value" id="telemetry-speed">—</span>
+            </span>
+          </div>
+        </section>
+
+        <footer class="footer">
+          <p>WebLLM + Kokoro TTS · WebGPU + Web Audio · 100% client-side</p>
+          <p>
+            Weights are fetched once and cached by your browser. No prompts, audio, or personal data
+            are uploaded.
+          </p>
+        </footer>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <noscript>
+      <div class="noscript">Vox Duel needs JavaScript and WebGPU (or a modern browser for the demo replay).</div>
+    </noscript>
+  </body>
+</html>
