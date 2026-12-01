@@ -83,6 +83,22 @@ describe("sanitizeTurnText", () => {
     expect(cleaned).toContain("The second sentence stands.");
   });
 
+  it("strips leaked reasoning blocks", () => {
+    const raw =
+      "<think >check the motion, pick a side.</think >Tabs win because one keystroke sets width.";
+    const cleaned = sanitizeTurnText(raw);
+
+    expect(cleaned).not.toContain("check the motion");
+    expect(cleaned).not.toContain("Thinking");
+    expect(cleaned).toContain("Tabs win because one keystroke sets width.");
+  });
+
+  it("drops an unterminated reasoning block", () => {
+    expect(sanitizeTurnText("Visible claim. <think >1. still reasoning about the motion")).toBe(
+      "Visible claim.",
+    );
+  });
+
   it("keeps at most three sentences", () => {
     const cleaned = sanitizeTurnText(
       "One is true. Two is true. Three is true. Four is true. Five is true.",

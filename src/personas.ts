@@ -248,6 +248,10 @@ function trimToWordLimit(text: string): string {
  */
 export function sanitizeTurnText(raw: string): string {
   let text = raw
+    // Qwen3.x can leak a reasoning block even with thinking disabled.
+    .replace(/<think\b[^>]*>[\s\S]*?<\/think\s*>/gi, " ")
+    .replace(/<think\b[^>]*>[\s\S]*$/i, " ")
+    .replace(/<\/think\s*>/gi, " ")
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/`([^`]*)`/g, "$1")
     .replace(/\*\*?([^*]+)\*\*?/g, "$1")
